@@ -1,0 +1,29 @@
+# Byte-compiled / venv
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Source data downloaded per README.md.
+# - IS-EN_glossary.tsv is CC BY 4.0 (redistributable) but large and easy to
+#   re-fetch, so it's not committed either.
+# - oewn/ (Open English WordNet) is CC BY 4.0, same reasoning.
+# - ino_data.xml (Dictionary of Contemporary Icelandic) is CC BY-NC-ND 4.0 —
+#   MUST NOT be redistributed or committed under any circumstances.
+data/
+
+# Cached parse output (regenerate by deleting)
+*.cache.json
+
+# Generated build artifacts (regenerate with scripts/build_dict.py)
+src/generated/
+src/objects/
+built/
+*.dictionary/
+
+# Bundles built with --with-ino must never leave this machine — tracked
+# separately so `make install` can warn, but still never committed.
+built/*ENRICHED*

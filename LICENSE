@@ -1,0 +1,97 @@
+Project License Notice
+======================
+
+This repository contains:
+1) Build/tooling code in this repository (scripts, Makefile, styles, plist templates).
+2) Dictionary source data obtained from three external providers with
+   DIFFERENT licenses. Read this section carefully — it determines what you
+   may do with each build output.
+
+Data Sources and Their Licenses
+--------------------------------
+
+| Source | License | Role |
+|---|---|---|
+| English-Icelandic/Icelandic-English glossary 21.09 (Árni Magnússon Institute) | CC BY 4.0 | Core bilingual word pairs |
+| BÍN, via the `islenska` Python package (Miðeind ehf.) | per `islenska` package terms | Icelandic inflection tables |
+| Open English WordNet (globalwordnet/english-wordnet) | CC BY 4.0 | English-side definitions |
+| Íslensk nútímamálsorðabók / A Dictionary of Contemporary Icelandic (ÍNO), Árni Magnússon Institute | **CC BY-NC-ND 4.0** | Icelandic-side definitions, EN→IS direction only, OPT-IN |
+
+Per-Bundle Data License (Important — Read Before Distributing Anything)
+-------------------------------------------------------------------------
+
+**IcelandicEnglish** (built from the glossary + BÍN + OEWN only — all CC BY
+4.0 sources): may be freely copied, redistributed, and adapted — including
+as a compiled `.dictionary` bundle — provided attribution is given (see
+CREDITS.md). Commercial use is allowed. **The compiled bundle and generated
+dictionary XML for this direction ARE published in this repository's
+GitHub Releases, under CC BY 4.0.**
+
+**EnglishIcelandic, base build** (glossary + BÍN only, no `--with-ino`
+flag): same as above — CC BY 4.0, redistributable, published in Releases.
+
+**EnglishIcelandic, `--with-ino` build**: this build additionally attaches
+Icelandic-language definitions sourced from ÍNO, which is licensed
+CC BY-NC-ND 4.0 (Attribution-NonCommercial-NoDerivatives). Because the ND
+clause forbids distributing any adapted/converted form of that data:
+
+- **Build locally for personal/private use only.**
+- **Do NOT commit, publish, or upload the resulting `.dictionary` bundle,
+  the generated dictionary XML, or any data dump derived from ÍNO —
+  not to this repository, not to GitHub Releases, not anywhere.**
+- The build script and `make install` targets that produce this bundle are
+  themselves open-source tooling (see "Repository Code" below) and may be
+  freely shared — it is only ÍNO's *data*, and anything derived from it,
+  that must stay local to your machine.
+- You are responsible for downloading your own copy of ÍNO per README.md;
+  this repository does not and will not bundle or mirror it.
+
+If you are unsure whether an artifact you are about to share was built
+with `--with-ino`, do not share it. When in doubt, rebuild without the
+flag and share that instead.
+
+Upstream License Links
+----------------------
+- CC BY 4.0 legal code: https://creativecommons.org/licenses/by/4.0/
+- CC BY-NC-ND 4.0 legal code: https://creativecommons.org/licenses/by-nc-nd/4.0/
+- Glossary 21.09: https://repository.clarin.is/repository/xmlui/handle/20.500.12537/144
+- Open English WordNet: https://github.com/globalwordnet/english-wordnet
+- ÍNO (2026-02 release used here): https://repository.clarin.is/repository/xmlui/handle/20.500.12537/375
+
+Attribution Notes
+------------------
+See CREDITS.md for the full citation list and exactly who/what to credit
+for each source.
+
+Repository Code
+----------------
+The build tooling in this repository — Python scripts, Makefile, CSS
+stylesheet, and plist templates, i.e. everything except the externally
+sourced dictionary data covered above — is provided under the MIT License:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to
+deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the Software, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+Copyright (c) Jónatan Sólon and contributors.
+
+This MIT grant covers the code only. It does not grant any rights over the
+glossary-, BÍN-, OEWN-, or ÍNO-derived data beyond what each source's own
+license permits (see above).
+
+No Warranty
+-----------
+This project is provided "as is", without warranty of any kind.
