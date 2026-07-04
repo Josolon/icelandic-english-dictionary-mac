@@ -22,6 +22,26 @@ GLOSSARY_TSV = "data/IS-EN_glossary.tsv"
 # are inflection/embedding noise, not real dictionary entries.
 _PUNCT_ONLY = lambda s: s and all(not c.isalnum() for c in s)
 
+MAX_HEADWORD_LEN = 200
+
+
+def _is_degenerate(word):
+    """Filter out corpus-alignment artifacts like "Red, red, red, red, ..."
+    (a real row in the glossary, 1274 chars long) that break Apple's
+    DictionaryDevelopmentKit key-text parser outright (not just a slow
+    "long key text" warning — a hard build failure). Heuristic: an
+    overlong comma-separated headword where most tokens repeat.
+    """
+    if len(word) > MAX_HEADWORD_LEN:
+        return True
+    if word.count(",") < 5:
+        return False
+    tokens = [t.strip().lower() for t in word.split(",") if t.strip()]
+    if len(tokens) < 6:
+        return False
+    most_common_count = max(tokens.count(t) for t in set(tokens))
+    return most_common_count / len(tokens) > 0.5
+
 
 def _norm_pos(raw):
     return None if raw in ("", "NULL") else raw
@@ -42,6 +62,8 @@ def load_pairs(min_score=0.0):
                 continue
             is_word, en_word, is_pos, en_pos = row[0], row[1], row[2], row[3]
             if _PUNCT_ONLY(is_word) and _PUNCT_ONLY(en_word):
+                continue
+            if _is_degenerate(is_word) or _is_degenerate(en_word):
                 continue
             try:
                 is2en_score = float(row[11])
