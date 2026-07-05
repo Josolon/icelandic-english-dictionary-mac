@@ -8,9 +8,28 @@ into local Apple Dictionary bundles, so lookup works system-wide via macOS
 
 | Bundle | Direction | Sources | Redistributable? |
 |---|---|---|---|
-| `IcelandicEnglish` | IS headword → EN translations | glossary + BÍN (Icelandic inflection) + Open English WordNet (English definitions) | **Yes** — CC BY 4.0 |
-| `EnglishIcelandic` | EN headword → IS translations | glossary + BÍN | **Yes** — CC BY 4.0 |
-| `EnglishIcelandicENRICHED` | EN headword → IS translations, with Icelandic-language definitions | glossary + BÍN + **ÍNO** | **No — local build only, do not share** |
+| `IcelandicEnglish` | IS headword → EN translations | glossary + institutions/cities + BÍN (Icelandic inflection) + Open English WordNet (English definitions) + idioms + geo notes | **Yes** — CC BY 4.0 |
+| `EnglishIcelandic` | EN headword → IS translations | glossary + institutions/cities + BÍN + idioms + geo notes | **Yes** — CC BY 4.0 |
+| `EnglishIcelandicENRICHED` | EN headword → IS translations, with Icelandic-language definitions | everything in `EnglishIcelandic` + **ÍNO** | **No — local build only, do not share** |
+
+Beyond the core glossary, three more CC BY 4.0 CLARIN datasets are folded
+in as supplementary content:
+- **Idiomatic Expressions 22.09** (1,000 IS↔EN idioms derived from ISLEX,
+  with literal meanings and example sentences) — shown as an "Orðasambönd"
+  drawer under any headword/candidate that matches one of the idiom's
+  lemmatized keywords, in both directions.
+- **Translations of institutions, companies and titles 22.01** (2,480
+  IS↔EN official name pairs) and **cities_is2en** (192 IS→EN city name
+  pairs) — merged directly into the translation-pair pool used by both
+  directions, so official institution/company/title names and city names
+  show up as headwords and candidates alongside the glossary's own pairs.
+- **countries_is2iso** + **isprep4cc** + **isprep4isloc** — attached as a
+  short "geo note" (ISO 3166-1 code and/or the idiomatic Icelandic
+  preposition used with that place) under matching Icelandic country/place
+  names. Matching is case-sensitive on purpose: Icelandic place names are
+  often capitalized common nouns (e.g. the farm "Hestur" vs. the word
+  "hestur", horse), so case-insensitive matching would misattach geo notes
+  to ordinary vocabulary.
 
 Every Icelandic word (headword in the IS→EN bundle, translation candidate
 in the EN→IS bundles) gets a full BÍN inflection table and indexed
@@ -67,6 +86,30 @@ why). Download it yourself:
    **Personal, non-commercial use only. Do not redistribute anything built
    from this file** — see LICENSE.
 
+4. **Idiomatic Expressions 22.09 (CC BY 4.0, optional but recommended)**:
+   download from
+   https://repository.clarin.is/repository/xmlui/handle/20.500.12537/275
+   and unzip `Idiomatic_expressions.tsv` into `data/idioms/`.
+
+5. **Translations of institutions, companies and titles 22.01 (CC BY 4.0,
+   optional but recommended)**: download the CSV from
+   https://repository.clarin.is/repository/xmlui/handle/20.500.12537/184
+   into `data/institutions.csv` (note: the file is ISO-8859-1 encoded, not
+   UTF-8 — `extra_sources.py` handles that itself, just don't re-save it).
+
+6. **cities_is2en, countries_is2iso, isprep4cc, isprep4isloc (all CC BY
+   4.0, optional but recommended)**: download the JSON files from
+   https://repository.clarin.is/repository/xmlui/handle/20.500.12537/66 ,
+   /61 , /60 , and /58 respectively, into `data/cities_is2en.json`,
+   `data/countries_is2iso.json`, `data/isprep4cc.json`, and
+   `data/isprep4isloc.json`.
+
+All six of these are optional in the sense that `build_dict.py` degrades
+gracefully (skips the corresponding annotation/pairs) if a file is
+missing — but the glossary, OEWN, and the four small CC BY 4.0 files in
+steps 4-6 are what make the redistributable bundles worth having; only
+ÍNO (step 3) carries the ND restriction.
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -121,6 +164,10 @@ restart Dictionary.app if it was already open.
   English WordNet JSON release.
 - `scripts/ino_lookup.py`: looks up Icelandic definitions in ÍNO. Only
   imported by the `--with-ino` build path.
+- `scripts/extra_sources.py`: loads the idioms/institutions/cities/
+  countries/prepositions datasets — institutions and cities become extra
+  translation pairs merged into the same pool the glossary produces;
+  idioms and geo notes are annotations attached at render time.
 - `scripts/build_dict.py`: generates the Apple Dictionary XML + plist for
   each bundle.
 - `scripts/install_dictionary.sh`: one-command build + install.
@@ -139,8 +186,11 @@ restart Dictionary.app if it was already open.
 
 ## Attribution
 
-- Glossary 21.09: Árni Magnússon Institute for Icelandic Studies, via
-  CLARIN Iceland.
+- Glossary 21.09, Idiomatic Expressions 22.09, and Translations of
+  institutions, companies and titles 22.01: Árni Magnússon Institute for
+  Icelandic Studies, via CLARIN Iceland.
+- cities_is2en, countries_is2iso, isprep4cc, isprep4isloc: Miðeind ehf. /
+  Árni Magnússon Institute for Icelandic Studies, via CLARIN Iceland.
 - Morphology: BÍN via the `islenska` package, Miðeind ehf.
 - English definitions: Open English WordNet (Global WordNet Association).
 - Icelandic definitions (`--with-ino` builds): ÍNO, Árni Magnússon

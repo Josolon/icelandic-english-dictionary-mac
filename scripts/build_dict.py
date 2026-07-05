@@ -2,15 +2,17 @@
 """Build Apple Dictionary source XML + plist bundles for the
 Icelandic-English / English-Icelandic dictionary.
 
-Two directions, three sources, split licensing — see LICENSE before
+Two directions, several sources, split licensing — see LICENSE before
 distributing anything built with --with-ino.
 
-    IcelandicEnglish:  glossary (CC BY 4.0) + BÍN on the IS headword
-                       + OEWN definitions on the EN candidate translations.
+    IcelandicEnglish:  glossary + institutions/cities pairs (all CC BY 4.0)
+                       + BÍN on the IS headword + OEWN definitions on the EN
+                       candidate translations + idiom/geo annotations.
                        Always redistributable.
 
-    EnglishIcelandic:  glossary (CC BY 4.0) + BÍN on the IS candidate
-                       translations. Redistributable (base build).
+    EnglishIcelandic:  glossary + institutions/cities pairs (CC BY 4.0)
+                       + BÍN on the IS candidate translations + idiom/geo
+                       annotations. Redistributable (base build).
 
     EnglishIcelandic, --with-ino: additionally attaches ÍNO definitions
                        (CC BY-NC-ND 4.0) to the IS candidate translations.
@@ -32,6 +34,24 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parse_glossary import load_pairs, group_is_to_en, group_en_to_is
+import extra_sources
+
+
+def load_all_pairs(min_score=0.0):
+    """Glossary pairs plus the institutions/cities supplementary pairs
+    (extra_sources.py), deduped on (is, en). Extra-source pairs are
+    official/curated so they're added even below min_score's cutoff would
+    otherwise imply — min_score only filters the glossary's own machine-
+    generated long tail.
+    """
+    pairs = load_pairs(min_score=min_score)
+    seen = {(p["is"], p["en"]) for p in pairs}
+    for extra in extra_sources.load_extra_pairs():
+        key = (extra["is"], extra["en"])
+        if key not in seen:
+            seen.add(key)
+            pairs.append(extra)
+    return pairs
 
 OUT_DIR = "src/generated"
 MIN_SCORE = 0.05  # drop low-confidence long-tail candidates as noise
@@ -132,6 +152,26 @@ def _ino_block(lemma):
     return f'<details class="ino"><summary>Skilgreining (ÍNO)</summary><ul>{"".join(items)}</ul></details>'
 
 
+def _idiom_block(is_lemma):
+    """Idioms are indexed by Icelandic keyword, so this works whether
+    `is_lemma` is the IS→EN headword or an EN→IS candidate translation."""
+    idioms = extra_sources.idioms_for(is_lemma)
+    if not idioms:
+        return ""
+    items = []
+    for idiom in idioms[:5]:
+        items.append(
+            f"<li><b>{html.escape(idiom['is_idiom'])}</b> — {html.escape(idiom['en_idiom'])}"
+            f"<br/><span class='idiom-sense'>{html.escape(idiom['is_sense'])} — {html.escape(idiom['en_sense'])}</span></li>"
+        )
+    return f'<details class="idioms"><summary>Orðasambönd</summary><ul>{"".join(items)}</ul></details>'
+
+
+def _geo_note(is_lemma):
+    note = extra_sources.geo_note_for(is_lemma)
+    return f'<div class="geo-note">{html.escape(note)}</div>' if note else ""
+
+
 def _write(path, lines):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -170,6 +210,8 @@ def build_is2en(pairs, out_path, limit=None):
         idx += 1
         top = candidates[0]
         paradigm_html, forms = _paradigm(b, bin_cache, is_word, top["is_pos"])
+        idiom_html = _idiom_block(is_word)
+        geo_html = _geo_note(is_word)
 
         items = []
         for c in candidates:
@@ -178,7 +220,7 @@ def build_is2en(pairs, out_path, limit=None):
             items.append(f"<li>{html.escape(c['en'])}{gram}{oewn_html}</li>")
 
         gram = top["is_pos"] or ""
-        body = f"<ol class='translations'>{''.join(items)}</ol>{paradigm_html}"
+        body = f"<ol class='translations'>{''.join(items)}</ol>{geo_html}{idiom_html}{paradigm_html}"
         xml_out.append(_entry(idx, is_word, gram, body, index_forms=forms))
 
     xml_out.append("</d:dictionary>")
@@ -208,7 +250,9 @@ def build_en2is(pairs, out_path, with_ino=False, limit=None):
             gram = f" <span class='gram'>({html.escape(c['is_pos'])})</span>" if c["is_pos"] else ""
             paradigm_html, _forms = _paradigm(b, bin_cache, c["is"], c["is_pos"])
             ino_html = _ino_block(c["is"]) if with_ino else ""
-            items.append(f"<li>{html.escape(c['is'])}{gram}{ino_html}{paradigm_html}</li>")
+            idiom_html = _idiom_block(c["is"])
+            geo_html = _geo_note(c["is"])
+            items.append(f"<li>{html.escape(c['is'])}{gram}{ino_html}{geo_html}{idiom_html}{paradigm_html}</li>")
 
         gram = top["en_pos"] or ""
         body = f"<ol class='translations'>{''.join(items)}</ol>"
@@ -245,7 +289,7 @@ def main():
         parser.error("--with-ino only applies to en2is (ÍNO defines Icelandic words, not English)")
 
     print("Loading glossary...")
-    pairs = load_pairs(min_score=MIN_SCORE)
+    pairs = load_all_pairs(min_score=MIN_SCORE)
     print(f"Loaded {len(pairs)} pairs above score threshold {MIN_SCORE}")
 
     directions = {"is2en", "en2is"} if args.all else {args.direction}

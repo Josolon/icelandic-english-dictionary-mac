@@ -14,6 +14,24 @@ Reykjavik University, via CLARIN Iceland.
 License: CC BY 4.0.
 https://repository.clarin.is/repository/xmlui/handle/20.500.12537/144
 
+## Idioms, Official Names, and Geo Annotations
+
+- **Idiomatic Expressions 22.09** — 1,000 IS↔EN idioms processed from
+  ISLEX. Authors: Björn Halldórsson, Árni Davíð Magnússon, Finnur Ágúst
+  Ingimundarson, Einar Freyr Sigurðsson, Steinþór Steingrímsson, Halldóra
+  Jónsdóttir, Þórdís Úlfarsdóttir — The Árni Magnússon Institute for
+  Icelandic Studies, via CLARIN Iceland. License: CC BY 4.0.
+  https://repository.clarin.is/repository/xmlui/handle/20.500.12537/275
+- **Translations of institutions, companies and titles 22.01** — Author:
+  Árni Davíð Magnússon — The Árni Magnússon Institute for Icelandic
+  Studies, via CLARIN Iceland. License: CC BY 4.0.
+  https://repository.clarin.is/repository/xmlui/handle/20.500.12537/184
+- **cities_is2en**, **countries_is2iso**, **isprep4cc**, **isprep4isloc**
+  — Miðeind ehf. / Árni Magnússon Institute for Icelandic Studies, via
+  CLARIN Iceland. License: CC BY 4.0.
+  https://repository.clarin.is/repository/xmlui/handle/20.500.12537/66 ,
+  /61 , /60 , /58
+
 ## Morphology and Lookup Runtime
 
 BÍN (Beygingarlýsing íslensks nútímamáls) access via the `islenska` Python

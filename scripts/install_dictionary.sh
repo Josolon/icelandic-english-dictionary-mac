@@ -52,6 +52,24 @@ if [[ "${WITH_INO}" == "1" && ! -f "${REPO_ROOT}/data/ino_data.xml" ]]; then
   exit 1
 fi
 
+# Optional CC BY 4.0 enrichment sources — build_dict.py degrades gracefully
+# (skips the corresponding annotation/pairs) if any of these are missing,
+# so we only warn, not fail.
+if [[ ! -f "${REPO_ROOT}/data/idioms/Idiomatic_expressions.tsv" ]]; then
+  echo "Note: data/idioms/Idiomatic_expressions.tsv not found — idioms will be skipped."
+  echo "  Get it from https://repository.clarin.is/repository/xmlui/handle/20.500.12537/275"
+fi
+if [[ ! -f "${REPO_ROOT}/data/institutions.csv" ]]; then
+  echo "Note: data/institutions.csv not found — institution/company/title pairs will be skipped."
+  echo "  Get it from https://repository.clarin.is/repository/xmlui/handle/20.500.12537/184"
+fi
+if [[ ! -f "${REPO_ROOT}/data/cities_is2en.json" || ! -f "${REPO_ROOT}/data/countries_is2iso.json" \
+   || ! -f "${REPO_ROOT}/data/isprep4cc.json" || ! -f "${REPO_ROOT}/data/isprep4isloc.json" ]]; then
+  echo "Note: one or more of cities_is2en.json/countries_is2iso.json/isprep4cc.json/isprep4isloc.json"
+  echo "  not found in data/ — the corresponding city pairs/geo notes will be skipped. Get them from"
+  echo "  https://repository.clarin.is/repository/xmlui/handle/20.500.12537/66 , /61 , /60 , /58"
+fi
+
 echo "[4/5] Creating virtual environment (if needed) and installing islenska"
 if [[ ! -x "${PYTHON_BIN}" ]]; then
   python3 -m venv "${VENV_DIR}"
