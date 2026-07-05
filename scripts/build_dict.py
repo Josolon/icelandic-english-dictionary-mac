@@ -63,11 +63,17 @@ BIN_POS_MAP = {
     "Adjective": "lo",
 }
 
-DISPLAY_NAMES = {
-    "IcelandicEnglish": "Íslensk-ensk orðabók",
-    "EnglishIcelandic": "Ensk-íslensk orðabók",
-    "EnglishIcelandicENRICHED": "Ensk-íslensk orðabók (með ÍNO)",
-}
+def _display_name(bundle):
+    """Bundle names are assembled as {IcelandicEnglish,EnglishIcelandic}
+    + optional "NoFold" + optional "ENRICHED" suffix (see main()) — derive
+    the display name from those pieces rather than hardcoding every
+    combination."""
+    base = "Íslensk-ensk orðabók" if bundle.startswith("IcelandicEnglish") else "Ensk-íslensk orðabók"
+    if "NoFold" in bundle:
+        base += " (alltaf opið)"
+    if bundle.endswith("ENRICHED"):
+        base += " (með ÍNO)"
+    return base
 
 PLIST_TEMPLATE = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -113,20 +119,29 @@ def _bin_instance():
     return Bin()
 
 
-def _paradigm(b, bin_cache, lemma, glossary_pos):
+def _paradigm(b, bin_cache, lemma, glossary_pos, fold=True):
     """Cached BÍN paradigm lookup -> (html, sorted_forms)."""
     pos_cat = BIN_POS_MAP.get(glossary_pos)
     if not b or not pos_cat:
         return "", []
-    key = f"{lemma}|{pos_cat}"
+    key = f"{lemma}|{pos_cat}|{fold}"
     if key not in bin_cache:
         import bin_morphology
-        paradigm_html, forms = bin_morphology.build_paradigm(b, lemma, pos_cat)
+        paradigm_html, forms = bin_morphology.build_paradigm(b, lemma, pos_cat, fold=fold)
         bin_cache[key] = (paradigm_html, sorted(forms))
     return bin_cache[key]
 
 
-def _oewn_block(lemma, glossary_pos):
+def _wrap(css_class, summary, inner_html, fold):
+    """Same fold/no-fold toggle as bin_morphology._wrap_drawer(), for the
+    OEWN/ÍNO/idiom blocks. fold=False renders an always-visible <div>+<h4>
+    instead of a collapsible <details> drawer (the ancient-greek-mac style)."""
+    if fold:
+        return f'<details class="{css_class}"><summary>{summary}</summary><ul>{inner_html}</ul></details>'
+    return f'<div class="{css_class} no-fold"><h4 class="drawer-title">{summary}</h4><ul>{inner_html}</ul></div>'
+
+
+def _oewn_block(lemma, glossary_pos, fold=True):
     import oewn_lookup
     senses = oewn_lookup.lookup(lemma, glossary_pos)
     if not senses:
@@ -135,10 +150,10 @@ def _oewn_block(lemma, glossary_pos):
     for s in senses[:3]:
         ex = f" <i>\"{html.escape(s['examples'][0])}\"</i>" if s.get("examples") else ""
         items.append(f"<li>{html.escape(s['definition'])}{ex}</li>")
-    return f'<details class="oewn"><summary>Definition (OEWN)</summary><ul>{"".join(items)}</ul></details>'
+    return _wrap("oewn", "Definition (OEWN)", "".join(items), fold)
 
 
-def _ino_block(lemma):
+def _ino_block(lemma, fold=True):
     import ino_lookup
     senses = ino_lookup.lookup(lemma)
     if not senses:
@@ -149,10 +164,10 @@ def _ino_block(lemma):
             items.append(f"<li>{html.escape(d)}</li>")
     if not items:
         return ""
-    return f'<details class="ino"><summary>Skilgreining (ÍNO)</summary><ul>{"".join(items)}</ul></details>'
+    return _wrap("ino", "Skilgreining (ÍNO)", "".join(items), fold)
 
 
-def _idiom_block(is_lemma):
+def _idiom_block(is_lemma, fold=True):
     """Idioms are indexed by Icelandic keyword, so this works whether
     `is_lemma` is the IS→EN headword or an EN→IS candidate translation."""
     idioms = extra_sources.idioms_for(is_lemma)
@@ -164,12 +179,27 @@ def _idiom_block(is_lemma):
             f"<li><b>{html.escape(idiom['is_idiom'])}</b> — {html.escape(idiom['en_idiom'])}"
             f"<br/><span class='idiom-sense'>{html.escape(idiom['is_sense'])} — {html.escape(idiom['en_sense'])}</span></li>"
         )
-    return f'<details class="idioms"><summary>Orðasambönd</summary><ul>{"".join(items)}</ul></details>'
+    return _wrap("idioms", "Orðasambönd", "".join(items), fold)
 
 
 def _geo_note(is_lemma):
     note = extra_sources.geo_note_for(is_lemma)
     return f'<div class="geo-note">{html.escape(note)}</div>' if note else ""
+
+
+def _merge_bundle_list(path, new_bundles):
+    """bundles.txt/local_bundles.txt list which bundles a Makefile `make
+    install`/`install-local` pass should build. Merge rather than overwrite
+    so a fold build followed by a --no-fold build (or vice versa) leaves
+    both sets of bundle names on disk instead of the second run wiping out
+    the first's."""
+    existing = []
+    if os.path.exists(path):
+        with open(path) as f:
+            existing = [line.strip() for line in f if line.strip()]
+    merged = existing + [b for b in new_bundles if b not in existing]
+    with open(path, "w") as f:
+        f.write("\n".join(merged) + ("\n" if merged else ""))
 
 
 def _write(path, lines):
@@ -193,7 +223,7 @@ def _entry(idx, headword, gram, body_html, index_forms=None):
     """
 
 
-def build_is2en(pairs, out_path, limit=None):
+def build_is2en(pairs, out_path, limit=None, fold=True):
     grouped = group_is_to_en(pairs)
     b = _bin_instance()
     bin_cache = {}
@@ -209,14 +239,14 @@ def build_is2en(pairs, out_path, limit=None):
         candidates = grouped[is_word]
         idx += 1
         top = candidates[0]
-        paradigm_html, forms = _paradigm(b, bin_cache, is_word, top["is_pos"])
-        idiom_html = _idiom_block(is_word)
+        paradigm_html, forms = _paradigm(b, bin_cache, is_word, top["is_pos"], fold=fold)
+        idiom_html = _idiom_block(is_word, fold=fold)
         geo_html = _geo_note(is_word)
 
         items = []
         for c in candidates:
             gram = f" <span class='gram'>({html.escape(c['en_pos'])})</span>" if c["en_pos"] else ""
-            oewn_html = _oewn_block(c["en"], c["en_pos"])
+            oewn_html = _oewn_block(c["en"], c["en_pos"], fold=fold)
             items.append(f"<li>{html.escape(c['en'])}{gram}{oewn_html}</li>")
 
         gram = top["is_pos"] or ""
@@ -228,7 +258,7 @@ def build_is2en(pairs, out_path, limit=None):
     return idx
 
 
-def build_en2is(pairs, out_path, with_ino=False, limit=None):
+def build_en2is(pairs, out_path, with_ino=False, limit=None, fold=True):
     grouped = group_en_to_is(pairs)
     b = _bin_instance()
     bin_cache = {}
@@ -248,9 +278,9 @@ def build_en2is(pairs, out_path, with_ino=False, limit=None):
         items = []
         for c in candidates:
             gram = f" <span class='gram'>({html.escape(c['is_pos'])})</span>" if c["is_pos"] else ""
-            paradigm_html, _forms = _paradigm(b, bin_cache, c["is"], c["is_pos"])
-            ino_html = _ino_block(c["is"]) if with_ino else ""
-            idiom_html = _idiom_block(c["is"])
+            paradigm_html, _forms = _paradigm(b, bin_cache, c["is"], c["is_pos"], fold=fold)
+            ino_html = _ino_block(c["is"], fold=fold) if with_ino else ""
+            idiom_html = _idiom_block(c["is"], fold=fold)
             geo_html = _geo_note(c["is"])
             items.append(f"<li>{html.escape(c['is'])}{gram}{ino_html}{geo_html}{idiom_html}{paradigm_html}</li>")
 
@@ -264,10 +294,10 @@ def build_en2is(pairs, out_path, with_ino=False, limit=None):
 
 
 def write_plist(bundle, out_path):
-    region = "is" if bundle == "IcelandicEnglish" else "en"
+    region = "is" if bundle.startswith("IcelandicEnglish") else "en"
     copyright_ = COPYRIGHT_ENRICHED if bundle.endswith("ENRICHED") else COPYRIGHT_BASE
     content = PLIST_TEMPLATE.format(
-        region=region, bundle_id=bundle, display_name=DISPLAY_NAMES[bundle], copyright=copyright_,
+        region=region, bundle_id=bundle, display_name=_display_name(bundle), copyright=copyright_,
     )
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(content)
@@ -281,12 +311,19 @@ def main():
                          help="EnglishIcelandic only: attach ÍNO definitions (CC BY-NC-ND 4.0). "
                               "LOCAL BUILD ONLY — never commit or redistribute this bundle.")
     parser.add_argument("--limit", type=int, help="Only build the first N headwords (fast dev iteration)")
+    parser.add_argument("--no-fold", action="store_true",
+                         help="Render morphology/definition/idiom blocks as always-visible <div>s instead of "
+                              "collapsible <details> drawers (the ancient-greek-mac style). Produces "
+                              "*NoFold-suffixed bundles alongside the normal ones' naming scheme.")
     args = parser.parse_args()
 
     if not args.all and not args.direction:
         parser.error("Specify --direction, or use --all")
     if args.with_ino and args.direction == "is2en":
         parser.error("--with-ino only applies to en2is (ÍNO defines Icelandic words, not English)")
+
+    fold = not args.no_fold
+    fold_suffix = "" if fold else "NoFold"
 
     print("Loading glossary...")
     pairs = load_all_pairs(min_score=MIN_SCORE)
@@ -297,34 +334,35 @@ def main():
     local_bundles = []
 
     if "is2en" in directions:
-        print("Building IcelandicEnglish (BÍN + OEWN)...")
-        xml_path = os.path.join(OUT_DIR, "IcelandicEnglish.xml")
-        count = build_is2en(pairs, xml_path, limit=args.limit)
-        write_plist("IcelandicEnglish", os.path.join(OUT_DIR, "IcelandicEnglish.plist"))
-        print(f"  IcelandicEnglish: {count} entries")
-        release_bundles.append("IcelandicEnglish")
+        bundle = f"IcelandicEnglish{fold_suffix}"
+        print(f"Building {bundle} (BÍN + OEWN)...")
+        xml_path = os.path.join(OUT_DIR, f"{bundle}.xml")
+        count = build_is2en(pairs, xml_path, limit=args.limit, fold=fold)
+        write_plist(bundle, os.path.join(OUT_DIR, f"{bundle}.plist"))
+        print(f"  {bundle}: {count} entries")
+        release_bundles.append(bundle)
 
     if "en2is" in directions:
-        print("Building EnglishIcelandic (BÍN only, base build)...")
-        xml_path = os.path.join(OUT_DIR, "EnglishIcelandic.xml")
-        count = build_en2is(pairs, xml_path, with_ino=False, limit=args.limit)
-        write_plist("EnglishIcelandic", os.path.join(OUT_DIR, "EnglishIcelandic.plist"))
-        print(f"  EnglishIcelandic: {count} entries")
-        release_bundles.append("EnglishIcelandic")
+        bundle = f"EnglishIcelandic{fold_suffix}"
+        print(f"Building {bundle} (BÍN only, base build)...")
+        xml_path = os.path.join(OUT_DIR, f"{bundle}.xml")
+        count = build_en2is(pairs, xml_path, with_ino=False, limit=args.limit, fold=fold)
+        write_plist(bundle, os.path.join(OUT_DIR, f"{bundle}.plist"))
+        print(f"  {bundle}: {count} entries")
+        release_bundles.append(bundle)
 
         if args.with_ino:
-            print("Building EnglishIcelandicENRICHED (BÍN + ÍNO — LOCAL ONLY, DO NOT DISTRIBUTE)...")
-            xml_path = os.path.join(OUT_DIR, "EnglishIcelandicENRICHED.xml")
-            count = build_en2is(pairs, xml_path, with_ino=True, limit=args.limit)
-            write_plist("EnglishIcelandicENRICHED", os.path.join(OUT_DIR, "EnglishIcelandicENRICHED.plist"))
-            print(f"  EnglishIcelandicENRICHED: {count} entries (ÍNO, CC BY-NC-ND 4.0 — local build only)")
-            local_bundles.append("EnglishIcelandicENRICHED")
+            enriched_bundle = f"{bundle}ENRICHED"
+            print(f"Building {enriched_bundle} (BÍN + ÍNO — LOCAL ONLY, DO NOT DISTRIBUTE)...")
+            xml_path = os.path.join(OUT_DIR, f"{enriched_bundle}.xml")
+            count = build_en2is(pairs, xml_path, with_ino=True, limit=args.limit, fold=fold)
+            write_plist(enriched_bundle, os.path.join(OUT_DIR, f"{enriched_bundle}.plist"))
+            print(f"  {enriched_bundle}: {count} entries (ÍNO, CC BY-NC-ND 4.0 — local build only)")
+            local_bundles.append(enriched_bundle)
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    with open(os.path.join(OUT_DIR, "bundles.txt"), "w") as f:
-        f.write("\n".join(release_bundles) + ("\n" if release_bundles else ""))
-    with open(os.path.join(OUT_DIR, "local_bundles.txt"), "w") as f:
-        f.write("\n".join(local_bundles) + ("\n" if local_bundles else ""))
+    _merge_bundle_list(os.path.join(OUT_DIR, "bundles.txt"), release_bundles)
+    _merge_bundle_list(os.path.join(OUT_DIR, "local_bundles.txt"), local_bundles)
 
     print(f"Done. {len(release_bundles)} redistributable bundle(s), {len(local_bundles)} local-only bundle(s).")
     if local_bundles:

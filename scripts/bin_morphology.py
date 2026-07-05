@@ -310,12 +310,26 @@ def _render_verb_table(voice_title, p1, p2, p3, p4, subj_nt, subj_þt, weak, cla
     """
 
 
-def build_paradigm(b, headword, pos_cat):
+def _wrap_drawer(summary, inner_html, fold):
+    """Wrap a block of content either as a collapsible <details> drawer
+    (fold=True, the default) or as a plain always-visible <div>+<h4>
+    (fold=False) — the "no fold" style used by the companion
+    ancient-greek-mac project, where morphology tables are always visible
+    rather than hidden behind a disclosure toggle."""
+    if fold:
+        return f'<details class="inflection-drawer"><summary>{summary}</summary><div class="inflection-container-verbs">{inner_html}</div></details>'
+    return f'<div class="inflection-drawer no-fold"><h4 class="drawer-title">{summary}</h4><div class="inflection-container-verbs">{inner_html}</div></div>'
+
+
+def build_paradigm(b, headword, pos_cat, fold=True):
     """Look up `headword` in BÍN (via the `islenska` Bin instance `b`) for the
     given category ('no'/'so'/'lo') and return (paradigm_html, seen_forms).
 
     Returns ("", set()) if BÍN has no matching entry or pos_cat isn't one of
     the three tables we render (noun/verb/adjective).
+
+    `fold=False` renders the paradigm as an always-visible block instead of
+    a collapsible <details> drawer — see _wrap_drawer().
     """
     if pos_cat not in ("no", "so", "lo"):
         return "", set()
@@ -426,7 +440,7 @@ def build_paradigm(b, headword, pos_cat):
             verb_blocks.append(_render_verb_table("Miðmynd", mm_nh, mm_p2, mm_p3, mm_p4, mm_vh_nt, mm_vh_þt, mm_is_weak, "", is_nuthaleg))
 
         grid_content = "".join(verb_blocks)
-        paradigm_html = f'<details class="inflection-drawer"><summary>Beygingarlýsing (Kennimyndir)</summary><div class="inflection-container-verbs">{grid_content}</div></details>'
+        paradigm_html = _wrap_drawer("Beygingarlýsing (Kennimyndir)", grid_content, fold)
 
     elif is_noun:
         nf_et, þf_et, gf_et, ef_et = forms.get("NFET", ""), forms.get("ÞFET", ""), forms.get("ÞGFET", ""), forms.get("EFET", "")
@@ -445,7 +459,7 @@ def build_paradigm(b, headword, pos_cat):
         </table>
         </div>
         """
-        paradigm_html = f'<details class="inflection-drawer"><summary>Beygingarlýsing</summary><div class="inflection-container-verbs">{table}</div></details>'
+        paradigm_html = _wrap_drawer("Beygingarlýsing", table, fold)
 
     elif is_adjective:
         def adj_row(case_label, case_code):
@@ -476,6 +490,6 @@ def build_paradigm(b, headword, pos_cat):
             {adj_row('Ef.', 'EF')}
         </table>
         """
-        paradigm_html = f'<details class="inflection-drawer"><summary>Beygingarlýsing</summary><div class="inflection-container-verbs"><div class="voice-section"><h4>Lýsingarorðsbeyging</h4>{table}</div></div></details>'
+        paradigm_html = _wrap_drawer("Beygingarlýsing", f'<div class="voice-section"><h4>Lýsingarorðsbeyging</h4>{table}</div>', fold)
 
     return paradigm_html, seen_forms
