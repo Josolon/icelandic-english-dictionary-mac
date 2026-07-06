@@ -20,6 +20,10 @@ distributing anything built with --with-ino.
                        bundle. Written to src/generated/local_bundles.txt,
                        never to bundles.txt.
 
+Morphology/definition/idiom blocks render as always-visible <div>s by
+default (the ancient-greek-mac "no fold" style). Pass --fold for the
+older collapsible <details> presentation instead.
+
 Usage:
     python scripts/build_dict.py --direction is2en
     python scripts/build_dict.py --direction en2is
@@ -64,13 +68,7 @@ BIN_POS_MAP = {
 }
 
 def _display_name(bundle):
-    """Bundle names are assembled as {IcelandicEnglish,EnglishIcelandic}
-    + optional "NoFold" + optional "ENRICHED" suffix (see main()) — derive
-    the display name from those pieces rather than hardcoding every
-    combination."""
     base = "Íslensk-ensk orðabók" if bundle.startswith("IcelandicEnglish") else "Ensk-íslensk orðabók"
-    if "NoFold" in bundle:
-        base += " (alltaf opið)"
     if bundle.endswith("ENRICHED"):
         base += " (með ÍNO)"
     return base
@@ -119,7 +117,7 @@ def _bin_instance():
     return Bin()
 
 
-def _paradigm(b, bin_cache, lemma, glossary_pos, fold=True):
+def _paradigm(b, bin_cache, lemma, glossary_pos, fold=False):
     """Cached BÍN paradigm lookup -> (html, sorted_forms)."""
     pos_cat = BIN_POS_MAP.get(glossary_pos)
     if not b or not pos_cat:
@@ -133,15 +131,16 @@ def _paradigm(b, bin_cache, lemma, glossary_pos, fold=True):
 
 
 def _wrap(css_class, summary, inner_html, fold):
-    """Same fold/no-fold toggle as bin_morphology._wrap_drawer(), for the
-    OEWN/ÍNO/idiom blocks. fold=False renders an always-visible <div>+<h4>
-    instead of a collapsible <details> drawer (the ancient-greek-mac style)."""
+    """Renders an always-visible <div>+<h4> block by default (the
+    ancient-greek-mac "no fold" style — morphology/definition/idiom content
+    is always visible, no click-to-expand). Set fold=True for the old
+    collapsible <details> drawer instead."""
     if fold:
         return f'<details class="{css_class}"><summary>{summary}</summary><ul>{inner_html}</ul></details>'
     return f'<div class="{css_class} no-fold"><h4 class="drawer-title">{summary}</h4><ul>{inner_html}</ul></div>'
 
 
-def _oewn_block(lemma, glossary_pos, fold=True):
+def _oewn_block(lemma, glossary_pos, fold=False):
     import oewn_lookup
     senses = oewn_lookup.lookup(lemma, glossary_pos)
     if not senses:
@@ -153,7 +152,7 @@ def _oewn_block(lemma, glossary_pos, fold=True):
     return _wrap("oewn", "Definition (OEWN)", "".join(items), fold)
 
 
-def _ino_block(lemma, fold=True):
+def _ino_block(lemma, fold=False):
     import ino_lookup
     senses = ino_lookup.lookup(lemma)
     if not senses:
@@ -167,7 +166,7 @@ def _ino_block(lemma, fold=True):
     return _wrap("ino", "Skilgreining (ÍNO)", "".join(items), fold)
 
 
-def _idiom_block(is_lemma, fold=True):
+def _idiom_block(is_lemma, fold=False):
     """Idioms are indexed by Icelandic keyword, so this works whether
     `is_lemma` is the IS→EN headword or an EN→IS candidate translation."""
     idioms = extra_sources.idioms_for(is_lemma)
@@ -190,9 +189,8 @@ def _geo_note(is_lemma):
 def _merge_bundle_list(path, new_bundles):
     """bundles.txt/local_bundles.txt list which bundles a Makefile `make
     install`/`install-local` pass should build. Merge rather than overwrite
-    so a fold build followed by a --no-fold build (or vice versa) leaves
-    both sets of bundle names on disk instead of the second run wiping out
-    the first's."""
+    so e.g. a --direction is2en run followed by a --direction en2is run
+    doesn't wipe out the first invocation's bundle name."""
     existing = []
     if os.path.exists(path):
         with open(path) as f:
@@ -223,7 +221,7 @@ def _entry(idx, headword, gram, body_html, index_forms=None):
     """
 
 
-def build_is2en(pairs, out_path, limit=None, fold=True):
+def build_is2en(pairs, out_path, limit=None, fold=False):
     grouped = group_is_to_en(pairs)
     b = _bin_instance()
     bin_cache = {}
@@ -258,7 +256,7 @@ def build_is2en(pairs, out_path, limit=None, fold=True):
     return idx
 
 
-def build_en2is(pairs, out_path, with_ino=False, limit=None, fold=True):
+def build_en2is(pairs, out_path, with_ino=False, limit=None, fold=False):
     grouped = group_en_to_is(pairs)
     b = _bin_instance()
     bin_cache = {}
@@ -311,10 +309,9 @@ def main():
                          help="EnglishIcelandic only: attach ÍNO definitions (CC BY-NC-ND 4.0). "
                               "LOCAL BUILD ONLY — never commit or redistribute this bundle.")
     parser.add_argument("--limit", type=int, help="Only build the first N headwords (fast dev iteration)")
-    parser.add_argument("--no-fold", action="store_true",
-                         help="Render morphology/definition/idiom blocks as always-visible <div>s instead of "
-                              "collapsible <details> drawers (the ancient-greek-mac style). Produces "
-                              "*NoFold-suffixed bundles alongside the normal ones' naming scheme.")
+    parser.add_argument("--fold", action="store_true",
+                         help="Render morphology/definition/idiom blocks as collapsible <details> drawers "
+                              "instead of the default always-visible <div>s (ancient-greek-mac style).")
     args = parser.parse_args()
 
     if not args.all and not args.direction:
@@ -322,8 +319,7 @@ def main():
     if args.with_ino and args.direction == "is2en":
         parser.error("--with-ino only applies to en2is (ÍNO defines Icelandic words, not English)")
 
-    fold = not args.no_fold
-    fold_suffix = "" if fold else "NoFold"
+    fold = args.fold
 
     print("Loading glossary...")
     pairs = load_all_pairs(min_score=MIN_SCORE)
@@ -334,7 +330,7 @@ def main():
     local_bundles = []
 
     if "is2en" in directions:
-        bundle = f"IcelandicEnglish{fold_suffix}"
+        bundle = "IcelandicEnglish"
         print(f"Building {bundle} (BÍN + OEWN)...")
         xml_path = os.path.join(OUT_DIR, f"{bundle}.xml")
         count = build_is2en(pairs, xml_path, limit=args.limit, fold=fold)
@@ -343,7 +339,7 @@ def main():
         release_bundles.append(bundle)
 
     if "en2is" in directions:
-        bundle = f"EnglishIcelandic{fold_suffix}"
+        bundle = "EnglishIcelandic"
         print(f"Building {bundle} (BÍN only, base build)...")
         xml_path = os.path.join(OUT_DIR, f"{bundle}.xml")
         count = build_en2is(pairs, xml_path, with_ino=False, limit=args.limit, fold=fold)

@@ -58,8 +58,8 @@ details.idioms ul {
 }
 
 .verb-paradigm-table {
-    width: 100%;
-    table-layout: fixed;
+    width: auto;
+    table-layout: auto;
     border-collapse: collapse;
 }
 

@@ -11,7 +11,13 @@ into local Apple Dictionary bundles, so lookup works system-wide via macOS
 | `IcelandicEnglish` | IS headword → EN translations | glossary + institutions/cities + BÍN (Icelandic inflection) + Open English WordNet (English definitions) + idioms + geo notes | **Yes** — CC BY 4.0 |
 | `EnglishIcelandic` | EN headword → IS translations | glossary + institutions/cities + BÍN + idioms + geo notes | **Yes** — CC BY 4.0 |
 | `EnglishIcelandicENRICHED` | EN headword → IS translations, with Icelandic-language definitions | everything in `EnglishIcelandic` + **ÍNO** | **No — local build only, do not share** |
-| `IcelandicEnglishNoFold` / `EnglishIcelandicNoFold` | same as above | same content, rendered without collapsible drawers (see "Fold vs. no-fold" below) | **Yes** — CC BY 4.0 |
+
+Morphology tables, OEWN/ÍNO definitions, and idiom blocks are rendered as
+always-visible `<div>`s rather than click-to-expand drawers — matching the
+companion [ancient-greek-mac](../ancient-greek-mac) project's style
+("Declensions and principal parts always visible (no folds)"). Pass
+`--fold` to `build_dict.py` if you want the older collapsible `<details>`
+presentation instead.
 
 Beyond the core glossary, three more CC BY 4.0 CLARIN datasets are folded
 in as supplementary content:
@@ -55,20 +61,6 @@ defined, not just translated:
 Where a glossary headword has multiple candidate translations, they're
 ranked by the glossary's own per-direction confidence score (columns 12/13
 of the source TSV) rather than shown in arbitrary order.
-
-### Fold vs. no-fold
-
-By default, morphology tables, OEWN/ÍNO definitions, and idiom blocks are
-rendered as collapsible `<details>` drawers — click to expand. Passing
-`--no-fold` to `build_dict.py` instead renders all of that content as
-plain always-visible `<div>`s, matching the style used by the companion
-[ancient-greek-mac](../ancient-greek-mac) project ("Declensions and
-principal parts always visible (no folds)"). This produces
-`IcelandicEnglishNoFold`/`EnglishIcelandicNoFold` bundles alongside the
-normal folded ones — same data, same CC BY 4.0 license, just a different
-presentation. Both styles can coexist: `build_dict.py --all` followed by
-`build_dict.py --all --no-fold` merges all four bundle names into
-`bundles.txt` rather than one run's bundles overwriting the other's.
 
 ## Prerequisites
 
@@ -149,8 +141,8 @@ python scripts/build_dict.py --all --with-ino
 # Fast dev iteration (first N headwords only):
 python scripts/build_dict.py --direction is2en --limit 500
 
-# Always-visible morphology/definitions instead of collapsible drawers:
-python scripts/build_dict.py --all --no-fold
+# Collapsible <details> drawers instead of the default always-visible blocks:
+python scripts/build_dict.py --all --fold
 ```
 
 ## Install into Dictionary.app

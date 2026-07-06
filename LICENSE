@@ -36,11 +36,10 @@ Releases, under CC BY 4.0.**
 + geo annotations + BÍN only, no `--with-ino` flag): same as above —
 CC BY 4.0, redistributable, published in Releases.
 
-**IcelandicEnglishNoFold / EnglishIcelandicNoFold** (built with the
-`--no-fold` flag): identical underlying data and license to the two
-bundles above — only the HTML presentation differs (always-visible
-`<div>`s instead of collapsible `<details>` drawers). Redistributable,
-same CC BY 4.0 terms.
+Morphology/definition/idiom blocks render as always-visible `<div>`s by
+default (matching the companion ancient-greek-mac project's style); the
+`--fold` flag switches to the older collapsible `<details>` presentation.
+Either way the license is unaffected — only the HTML presentation differs.
 
 **EnglishIcelandic, `--with-ino` build**: this build additionally attaches
 Icelandic-language definitions sourced from ÍNO, which is licensed

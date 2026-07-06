@@ -311,25 +311,26 @@ def _render_verb_table(voice_title, p1, p2, p3, p4, subj_nt, subj_þt, weak, cla
 
 
 def _wrap_drawer(summary, inner_html, fold):
-    """Wrap a block of content either as a collapsible <details> drawer
-    (fold=True, the default) or as a plain always-visible <div>+<h4>
-    (fold=False) — the "no fold" style used by the companion
+    """Wrap a block of content either as a plain always-visible <div>+<h4>
+    (fold=False, the default) — the "no fold" style used by the companion
     ancient-greek-mac project, where morphology tables are always visible
-    rather than hidden behind a disclosure toggle."""
+    rather than hidden behind a disclosure toggle — or as a collapsible
+    <details> drawer (fold=True)."""
     if fold:
         return f'<details class="inflection-drawer"><summary>{summary}</summary><div class="inflection-container-verbs">{inner_html}</div></details>'
     return f'<div class="inflection-drawer no-fold"><h4 class="drawer-title">{summary}</h4><div class="inflection-container-verbs">{inner_html}</div></div>'
 
 
-def build_paradigm(b, headword, pos_cat, fold=True):
+def build_paradigm(b, headword, pos_cat, fold=False):
     """Look up `headword` in BÍN (via the `islenska` Bin instance `b`) for the
     given category ('no'/'so'/'lo') and return (paradigm_html, seen_forms).
 
     Returns ("", set()) if BÍN has no matching entry or pos_cat isn't one of
     the three tables we render (noun/verb/adjective).
 
-    `fold=False` renders the paradigm as an always-visible block instead of
-    a collapsible <details> drawer — see _wrap_drawer().
+    Renders as an always-visible block by default (fold=False, the
+    ancient-greek-mac "no fold" style); pass fold=True for the older
+    collapsible <details> drawer — see _wrap_drawer().
     """
     if pos_cat not in ("no", "so", "lo"):
         return "", set()
