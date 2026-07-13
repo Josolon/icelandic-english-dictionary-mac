@@ -68,9 +68,9 @@ BIN_POS_MAP = {
 }
 
 def _display_name(bundle):
-    base = "Íslensk-ensk orðabók" if bundle.startswith("IcelandicEnglish") else "Ensk-íslensk orðabók"
+    base = "Ís-en" if bundle.startswith("IcelandicEnglish") else "En-ís"
     if bundle.endswith("ENRICHED"):
-        base += " (með ÍNO)"
+        base += "+"
     return base
 
 PLIST_TEMPLATE = """<?xml version="1.0" encoding="UTF-8"?>
@@ -147,8 +147,8 @@ def _oewn_block(lemma, glossary_pos, fold=False):
         return ""
     items = []
     for s in senses[:3]:
-        ex = f" <i>\"{html.escape(s['examples'][0])}\"</i>" if s.get("examples") else ""
-        items.append(f"<li>{html.escape(s['definition'])}{ex}</li>")
+        ex = f" <i>\"{html.escape(s['examples'][0], quote=False)}\"</i>" if s.get("examples") else ""
+        items.append(f"<li>{html.escape(s['definition'], quote=False)}{ex}</li>")
     return _wrap("oewn", "Definition (OEWN)", "".join(items), fold)
 
 
@@ -160,7 +160,7 @@ def _ino_block(lemma, fold=False):
     items = []
     for s in senses[:3]:
         for d in s["definitions"][:2]:
-            items.append(f"<li>{html.escape(d)}</li>")
+            items.append(f"<li>{html.escape(d, quote=False)}</li>")
     if not items:
         return ""
     return _wrap("ino", "Skilgreining (ÍNO)", "".join(items), fold)
@@ -175,15 +175,15 @@ def _idiom_block(is_lemma, fold=False):
     items = []
     for idiom in idioms[:5]:
         items.append(
-            f"<li><b>{html.escape(idiom['is_idiom'])}</b> — {html.escape(idiom['en_idiom'])}"
-            f"<br/><span class='idiom-sense'>{html.escape(idiom['is_sense'])} — {html.escape(idiom['en_sense'])}</span></li>"
+            f"<li><b>{html.escape(idiom['is_idiom'], quote=False)}</b> — {html.escape(idiom['en_idiom'], quote=False)}"
+            f"<br/><span class='idiom-sense'>{html.escape(idiom['is_sense'], quote=False)} — {html.escape(idiom['en_sense'], quote=False)}</span></li>"
         )
     return _wrap("idioms", "Orðasambönd", "".join(items), fold)
 
 
 def _geo_note(is_lemma):
     note = extra_sources.geo_note_for(is_lemma)
-    return f'<div class="geo-note">{html.escape(note)}</div>' if note else ""
+    return f'<div class="geo-note">{html.escape(note, quote=False)}</div>' if note else ""
 
 
 def _merge_bundle_list(path, new_bundles):
@@ -207,7 +207,7 @@ def _write(path, lines):
 
 
 def _entry(idx, headword, gram, body_html, index_forms=None):
-    gram_html = f" <span class='gram'>({html.escape(gram)})</span>" if gram else ""
+    gram_html = f" <span class='gram'>({html.escape(gram, quote=False)})</span>" if gram else ""
     index_tags = f'<d:index d:value="{html.escape(headword)}"/>'
     for form in index_forms or []:
         if form != headword:
@@ -215,7 +215,7 @@ def _entry(idx, headword, gram, body_html, index_forms=None):
     return f"""
     <d:entry id="entry_{idx}" d:title="{html.escape(headword)}">
         {index_tags}
-        <h1>{html.escape(headword)}{gram_html}</h1>
+        <h1>{html.escape(headword, quote=False)}{gram_html}</h1>
         {body_html}
     </d:entry>
     """
@@ -243,9 +243,9 @@ def build_is2en(pairs, out_path, limit=None, fold=False):
 
         items = []
         for c in candidates:
-            gram = f" <span class='gram'>({html.escape(c['en_pos'])})</span>" if c["en_pos"] else ""
+            gram = f" <span class='gram'>({html.escape(c['en_pos'], quote=False)})</span>" if c["en_pos"] else ""
             oewn_html = _oewn_block(c["en"], c["en_pos"], fold=fold)
-            items.append(f"<li>{html.escape(c['en'])}{gram}{oewn_html}</li>")
+            items.append(f"<li>{html.escape(c['en'], quote=False)}{gram}{oewn_html}</li>")
 
         gram = top["is_pos"] or ""
         body = f"<ol class='translations'>{''.join(items)}</ol>{geo_html}{idiom_html}{paradigm_html}"
@@ -275,12 +275,12 @@ def build_en2is(pairs, out_path, with_ino=False, limit=None, fold=False):
 
         items = []
         for c in candidates:
-            gram = f" <span class='gram'>({html.escape(c['is_pos'])})</span>" if c["is_pos"] else ""
+            gram = f" <span class='gram'>({html.escape(c['is_pos'], quote=False)})</span>" if c["is_pos"] else ""
             paradigm_html, _forms = _paradigm(b, bin_cache, c["is"], c["is_pos"], fold=fold)
             ino_html = _ino_block(c["is"], fold=fold) if with_ino else ""
             idiom_html = _idiom_block(c["is"], fold=fold)
             geo_html = _geo_note(c["is"])
-            items.append(f"<li>{html.escape(c['is'])}{gram}{ino_html}{geo_html}{idiom_html}{paradigm_html}</li>")
+            items.append(f"<li>{html.escape(c['is'], quote=False)}{gram}{ino_html}{geo_html}{idiom_html}{paradigm_html}</li>")
 
         gram = top["en_pos"] or ""
         body = f"<ol class='translations'>{''.join(items)}</ol>"

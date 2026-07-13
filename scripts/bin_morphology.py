@@ -81,10 +81,10 @@ def noun_cell(indefinite, definite):
     base = (indefinite or "").strip()
     with_article = (definite or "").strip()
     if base and with_article and base != with_article:
-        return f"{html.escape(base)}<br/><span style='font-size:0.9em;color:#666;'>(gr.: {html.escape(with_article)})</span>"
+        return f"{html.escape(base, quote=False)}<br/><span style='font-size:0.9em;color:#666;'>(gr.: {html.escape(with_article, quote=False)})</span>"
     if with_article:
-        return html.escape(with_article)
-    return html.escape(base) if base else "-"
+        return html.escape(with_article, quote=False)
+    return html.escape(base, quote=False) if base else "-"
 
 
 def parse_noun_form_key(mark):
@@ -289,12 +289,12 @@ def _render_verb_table(voice_title, p1, p2, p3, p4, subj_nt, subj_þt, weak, cla
 
     class_note_html = ""
     if class_note:
-        class_note_html = f"<div style='font-size:0.9em;color:#555;margin-bottom:4px;'><i>{html.escape(class_note)}</i></div>"
+        class_note_html = f"<div style='font-size:0.9em;color:#555;margin-bottom:4px;'><i>{html.escape(class_note, quote=False)}</i></div>"
 
     th_html = "".join([f"<th>{h}</th>" for h in principal_headers])
     subj_th_html = "".join([f"<th>{h}</th>" for h in subj_headers])
-    principal_html = "".join([f"<td><b>{html.escape(v if v else '-')}</b></td>" for v in principal_values])
-    subj_html = "".join([f"<td><i>{html.escape(v if v else '-')}</i></td>" for v in subj_cells])
+    principal_html = "".join([f"<td><b>{html.escape(v if v else '-', quote=False)}</b></td>" for v in principal_values])
+    subj_html = "".join([f"<td><i>{html.escape(v if v else '-', quote=False)}</i></td>" for v in subj_cells])
 
     return f"""
     <div class="voice-section"><h4>{voice_title}</h4>
@@ -472,9 +472,9 @@ def build_paradigm(b, headword, pos_cat, fold=False):
             hk_ft = pick_adjective_declension(forms, "HK", case_code, "FT")
             return (
                 f"<tr><td><i>{case_label}</i></td>"
-                f"<td>{html.escape(kk_et) if kk_et else '-'}</td><td>{html.escape(kk_ft) if kk_ft else '-'}</td>"
-                f"<td>{html.escape(kvk_et) if kvk_et else '-'}</td><td>{html.escape(kvk_ft) if kvk_ft else '-'}</td>"
-                f"<td>{html.escape(hk_et) if hk_et else '-'}</td><td>{html.escape(hk_ft) if hk_ft else '-'}</td></tr>"
+                f"<td>{html.escape(kk_et, quote=False) if kk_et else '-'}</td><td>{html.escape(kk_ft, quote=False) if kk_ft else '-'}</td>"
+                f"<td>{html.escape(kvk_et, quote=False) if kvk_et else '-'}</td><td>{html.escape(kvk_ft, quote=False) if kvk_ft else '-'}</td>"
+                f"<td>{html.escape(hk_et, quote=False) if hk_et else '-'}</td><td>{html.escape(hk_ft, quote=False) if hk_ft else '-'}</td></tr>"
             )
 
         table = f"""
