@@ -313,7 +313,7 @@ def _render_verb_table(voice_title, p1, p2, p3, p4, subj_nt, subj_þt, weak, cla
 def _wrap_drawer(summary, inner_html, fold):
     """Wrap a block of content either as a plain always-visible <div>+<h4>
     (fold=False, the default) — the "no fold" style used by the companion
-    ancient-greek-mac project, where morphology tables are always visible
+    ancient-greek-dictionary project, where morphology tables are always visible
     rather than hidden behind a disclosure toggle — or as a collapsible
     <details> drawer (fold=True)."""
     if fold:
@@ -329,7 +329,7 @@ def build_paradigm(b, headword, pos_cat, fold=False):
     the three tables we render (noun/verb/adjective).
 
     Renders as an always-visible block by default (fold=False, the
-    ancient-greek-mac "no fold" style); pass fold=True for the older
+    ancient-greek-dictionary "no fold" style); pass fold=True for the older
     collapsible <details> drawer — see _wrap_drawer().
     """
     if pos_cat not in ("no", "so", "lo"):

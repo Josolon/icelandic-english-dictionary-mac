@@ -103,7 +103,7 @@ details.idioms ul {
 
 /* --no-fold build variant: morphology/definition/idiom blocks rendered as
    always-visible <div>s instead of collapsible <details> drawers (matches
-   the ancient-greek-mac companion project's "always visible" style). */
+   the ancient-greek-dictionary companion project's "always visible" style). */
 .no-fold {
     margin-top: 8px;
 }

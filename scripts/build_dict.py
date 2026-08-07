@@ -21,7 +21,7 @@ distributing anything built with --with-ino.
                        never to bundles.txt.
 
 Morphology/definition/idiom blocks render as always-visible <div>s by
-default (the ancient-greek-mac "no fold" style). Pass --fold for the
+default (the ancient-greek-dictionary "no fold" style). Pass --fold for the
 older collapsible <details> presentation instead.
 
 Usage:
@@ -143,7 +143,7 @@ def _paradigm(b, bin_cache, lemma, glossary_pos, fold=False):
 
 def _wrap(css_class, summary, inner_html, fold):
     """Renders an always-visible <div>+<h4> block by default (the
-    ancient-greek-mac "no fold" style — morphology/definition/idiom content
+    ancient-greek-dictionary "no fold" style — morphology/definition/idiom content
     is always visible, no click-to-expand). Set fold=True for the old
     collapsible <details> drawer instead."""
     if fold:
@@ -322,7 +322,7 @@ def main():
     parser.add_argument("--limit", type=int, help="Only build the first N headwords (fast dev iteration)")
     parser.add_argument("--fold", action="store_true",
                          help="Render morphology/definition/idiom blocks as collapsible <details> drawers "
-                              "instead of the default always-visible <div>s (ancient-greek-mac style).")
+                              "instead of the default always-visible <div>s (ancient-greek-dictionary style).")
     args = parser.parse_args()
 
     if not args.all and not args.direction:

@@ -14,7 +14,7 @@ into local Apple Dictionary bundles, so lookup works system-wide via macOS
 
 Morphology tables, OEWN/ÍNO definitions, and idiom blocks are rendered as
 always-visible `<div>`s rather than click-to-expand drawers — matching the
-companion [ancient-greek-mac](../ancient-greek-mac) project's style
+companion [ancient-greek-dictionary](../ancient-greek-dictionary) project's style
 ("Declensions and principal parts always visible (no folds)"). Pass
 `--fold` to `build_dict.py` if you want the older collapsible `<details>`
 presentation instead.

@@ -80,7 +80,7 @@ tables), the share-alike condition does not attach and that output may be
 distributed under plain CC BY 4.0.
 
 Morphology/definition/idiom blocks render as always-visible `<div>`s by
-default (matching the companion ancient-greek-mac project's style); the
+default (matching the companion ancient-greek-dictionary project's style); the
 `--fold` flag switches to the older collapsible `<details>` presentation.
 Either way the license is unaffected — only the HTML presentation differs.
 
