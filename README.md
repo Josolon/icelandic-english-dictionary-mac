@@ -8,8 +8,8 @@ into local Apple Dictionary bundles, so lookup works system-wide via macOS
 
 | Bundle | Direction | Sources | Redistributable? |
 |---|---|---|---|
-| `IcelandicEnglish` | IS headword → EN translations | glossary + institutions/cities + BÍN (Icelandic inflection) + Open English WordNet (English definitions) + idioms + geo notes | **Yes** — CC BY 4.0 |
-| `EnglishIcelandic` | EN headword → IS translations | glossary + institutions/cities + BÍN + idioms + geo notes | **Yes** — CC BY 4.0 |
+| `IcelandicEnglish` | IS headword → EN translations | glossary + institutions/cities + BÍN (Icelandic inflection) + Open English WordNet (English definitions) + idioms + geo notes | **Yes** — CC BY-SA 4.0 |
+| `EnglishIcelandic` | EN headword → IS translations | glossary + institutions/cities + BÍN + idioms + geo notes | **Yes** — CC BY-SA 4.0 |
 | `EnglishIcelandicENRICHED` | EN headword → IS translations, with Icelandic-language definitions | everything in `EnglishIcelandic` + **ÍNO** | **No — local build only, do not share** |
 
 Morphology tables, OEWN/ÍNO definitions, and idiom blocks are rendered as
@@ -189,7 +189,9 @@ restart Dictionary.app if it was already open.
 ## Release Assets Policy
 
 - `IcelandicEnglish.dictionary` and `EnglishIcelandic.dictionary` (base
-  build) may be published in GitHub Releases with attribution, per CC BY 4.0.
+  build) may be published in GitHub Releases with attribution, per
+  CC BY-SA 4.0 (share-alike, inherited from BÍN — label releases
+  accordingly, not as plain CC BY 4.0).
 - **`EnglishIcelandicENRICHED.dictionary` must never be uploaded anywhere.**
   If you're not sure whether a bundle you're about to share was built with
   `--with-ino`, rebuild it without the flag first.
@@ -201,7 +203,13 @@ restart Dictionary.app if it was already open.
   Icelandic Studies, via CLARIN Iceland.
 - cities_is2en, countries_is2iso, isprep4cc, isprep4isloc: Miðeind ehf. /
   Árni Magnússon Institute for Icelandic Studies, via CLARIN Iceland.
-- Morphology: BÍN via the `islenska` package, Miðeind ehf.
+- Morphology: BÍN, **CC BY-SA 4.0** — this is why the redistributable
+  bundles are CC BY-SA 4.0 rather than CC BY 4.0. Accessed via the
+  `islenska` package, Miðeind ehf. BÍN requires this credit verbatim
+  (do not edit, paraphrase, translate, abbreviate, or reflow it):
+
+      Beygingarlýsing íslensks nútímamáls. Stofnun Árna Magnússonar í íslenskum fræðum.
+      Höfundur og ritstjóri Kristín Bjarnadóttir.
 - English definitions: Open English WordNet (Global WordNet Association).
 - Icelandic definitions (`--with-ino` builds): ÍNO, Árni Magnússon
   Institute for Icelandic Studies, via CLARIN Iceland.

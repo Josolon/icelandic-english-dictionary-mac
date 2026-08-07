@@ -13,7 +13,7 @@ Data Sources and Their Licenses
 | Source | License | Role |
 |---|---|---|
 | English-Icelandic/Icelandic-English glossary 21.09 (Árni Magnússon Institute) | CC BY 4.0 | Core bilingual word pairs |
-| BÍN, via the `islenska` Python package (Miðeind ehf.) | per `islenska` package terms | Icelandic inflection tables |
+| BÍN / Beygingarlýsing íslensks nútímamáls (Árni Magnússon Institute), accessed via the `islenska` Python package (Miðeind ehf.) | **CC BY-SA 4.0** — share-alike, and a verbatim credit line is required; see "Morphology Data License (BÍN)" below | Icelandic inflection tables |
 | Open English WordNet (globalwordnet/english-wordnet) | CC BY 4.0 | English-side definitions |
 | Idiomatic Expressions 22.09 (Árni Magnússon Institute) | CC BY 4.0 | IS↔EN idiom annotations, both directions |
 | Translations of institutions, companies and titles 22.01 (Árni Magnússon Institute) | CC BY 4.0 | Extra IS↔EN translation pairs, both directions |
@@ -21,20 +21,63 @@ Data Sources and Their Licenses
 | countries_is2iso, isprep4cc, isprep4isloc (Miðeind ehf.) | CC BY 4.0 | Geo annotations (ISO code / preposition) on Icelandic country/place entries, both directions |
 | Íslensk nútímamálsorðabók / A Dictionary of Contemporary Icelandic (ÍNO), Árni Magnússon Institute | **CC BY-NC-ND 4.0** | Icelandic-side definitions, EN→IS direction only, OPT-IN |
 
+Morphology Data License (BÍN) — Required Verbatim Credit
+---------------------------------------------------------
+Every bundle this project builds embeds inflection tables and
+inflected-form lookup indexes derived from BÍN (Beygingarlýsing íslensks
+nútímamáls / Database of Icelandic Morphology),
+https://bin.arnastofnun.is/. The copyright holder is Stofnun Árna
+Magnússonar í íslenskum fræðum, and the data are used under CC BY-SA 4.0 —
+BÍN's own license, not the MIT terms of the `islenska` package used to
+access it. (BÍN terms: https://bin.arnastofnun.is/DMII/LTdata/conditions/)
+
+In accordance with the BÍN license terms, credit is hereby given as follows.
+DO NOT EDIT, PARAPHRASE, TRANSLATE, ABBREVIATE, OR REFLOW the indented line
+below — BÍN's terms require this exact wording:
+
+    Beygingarlýsing íslensks nútímamáls. Stofnun Árna Magnússonar í íslenskum fræðum.
+    Höfundur og ritstjóri Kristín Bjarnadóttir.
+
+This credit line must be reproduced verbatim by anyone redistributing these
+bundles or any derivative of them. Because this project publishes compiled
+bundles to GitHub Releases, the line is also embedded in each bundle's
+`DCSDictionaryCopyright` metadata (visible in Dictionary.app) so that it
+travels with the artifact rather than living only in this file.
+
+BÍN is accessed through the `islenska` (BinPackage) Python package,
+Copyright © Miðeind ehf., original author Vilhjálmur Þorsteinsson. That
+package is MIT-licensed, but that covers Miðeind's code only — the BÍN data
+it embeds remains CC BY-SA 4.0. Neither Miðeind ehf. nor this project claims
+any endorsement, sponsorship, or official status granted by the BÍN
+copyright holder. See CREDITS.md for the full note.
+
 Per-Bundle Data License (Important — Read Before Distributing Anything)
 -------------------------------------------------------------------------
 
+**Share-alike applies to every bundle.** BÍN is licensed CC BY-SA 4.0, not
+CC BY 4.0. Because BÍN-derived inflection tables are embedded in every
+bundle this project builds, the ShareAlike condition propagates to the
+combined work: CC BY 4.0 material may be combined into a CC BY-SA 4.0
+work, but the result must then be licensed CC BY-SA 4.0. **Distribute the
+compiled bundles and generated XML under CC BY-SA 4.0** — anyone who
+redistributes or adapts them must do so under the same license.
+
 **IcelandicEnglish** (built from the glossary + institutions/cities +
-idioms + geo annotations + BÍN + OEWN — all CC BY 4.0 sources): may be
-freely copied, redistributed, and adapted — including as a compiled
-`.dictionary` bundle — provided attribution is given (see CREDITS.md).
+idioms + geo annotations + OEWN, all CC BY 4.0, plus BÍN, CC BY-SA 4.0):
+may be freely copied, redistributed, and adapted — including as a
+compiled `.dictionary` bundle — provided attribution is given (see
+CREDITS.md) **and derivatives are released under CC BY-SA 4.0**.
 Commercial use is allowed. **The compiled bundle and generated dictionary
 XML for this direction ARE published in this repository's GitHub
-Releases, under CC BY 4.0.**
+Releases, under CC BY-SA 4.0.**
 
 **EnglishIcelandic, base build** (glossary + institutions/cities + idioms
 + geo annotations + BÍN only, no `--with-ino` flag): same as above —
-CC BY 4.0, redistributable, published in Releases.
+CC BY-SA 4.0, redistributable, published in Releases.
+
+If you build a variant that uses no BÍN data at all (no inflection
+tables), the share-alike condition does not attach and that output may be
+distributed under plain CC BY 4.0.
 
 Morphology/definition/idiom blocks render as always-visible `<div>`s by
 default (matching the companion ancient-greek-mac project's style); the
@@ -64,15 +107,20 @@ flag and share that instead.
 Upstream License Links
 ----------------------
 - CC BY 4.0 legal code: https://creativecommons.org/licenses/by/4.0/
+- CC BY-SA 4.0 legal code: https://creativecommons.org/licenses/by-sa/4.0/
 - CC BY-NC-ND 4.0 legal code: https://creativecommons.org/licenses/by-nc-nd/4.0/
 - Glossary 21.09: https://repository.clarin.is/repository/xmlui/handle/20.500.12537/144
+- BÍN: https://repository.clarin.is/repository/xmlui/handle/20.500.12537/5
+  and https://bin.arnastofnun.is/gogn/skilmalar/
 - Open English WordNet: https://github.com/globalwordnet/english-wordnet
 - ÍNO (2026-02 release used here): https://repository.clarin.is/repository/xmlui/handle/20.500.12537/375
 
 Attribution Notes
 ------------------
 See CREDITS.md for the full citation list and exactly who/what to credit
-for each source.
+for each source. Note that BÍN's credit line, reproduced above, is required
+verbatim — it is not merely a suggested citation, and it must not be
+shortened or paraphrased to fit a layout.
 
 Repository Code
 ----------------

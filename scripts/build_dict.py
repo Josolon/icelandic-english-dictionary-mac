@@ -97,13 +97,24 @@ PLIST_TEMPLATE = """<?xml version="1.0" encoding="UTF-8"?>
 </plist>
 """
 
+# BÍN's license requires this credit verbatim. DO NOT edit, paraphrase,
+# translate, abbreviate, or reflow these two lines — including not
+# rewrapping them to satisfy a linter's line-length rule. See CREDITS.md.
+BIN_CREDIT = (
+    "Beygingarlýsing íslensks nútímamáls. Stofnun Árna Magnússonar í íslenskum fræðum.\n"
+    "Höfundur og ritstjóri Kristín Bjarnadóttir."
+)
+
 COPYRIGHT_BASE = (
     "Contains data from the Árni Magnússon Institute for Icelandic Studies "
-    "(glossary 21.09, CC BY 4.0), the Open English WordNet (CC BY 4.0), "
-    "and BÍN via the islenska package."
+    "(glossary 21.09, CC BY 4.0) and the Open English WordNet (CC BY 4.0). "
+    "Inflection data from BÍN, licensed CC BY-SA 4.0 and accessed via the "
+    "islenska package (Miðeind ehf.); this bundle is therefore distributed "
+    "under CC BY-SA 4.0.\n\n" + BIN_CREDIT
 )
+# Separated by a blank line so nothing runs on from the verbatim BÍN credit.
 COPYRIGHT_ENRICHED = COPYRIGHT_BASE + (
-    " Additionally enriched with ÍNO (CC BY-NC-ND 4.0) — personal, "
+    "\n\nAdditionally enriched with ÍNO (CC BY-NC-ND 4.0) — personal, "
     "non-commercial use only. Do not redistribute this bundle."
 )
 

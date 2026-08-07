@@ -34,8 +34,41 @@ https://repository.clarin.is/repository/xmlui/handle/20.500.12537/144
 
 ## Morphology and Lookup Runtime
 
-BÍN (Beygingarlýsing íslensks nútímamáls) access via the `islenska` Python
-package. Package/provider: Miðeind ehf.
+Inflection tables and inflected-form lookup are derived from BÍN
+(Beygingarlýsing íslensks nútímamáls / Database of Icelandic Morphology),
+https://bin.arnastofnun.is/. The copyright holder is Stofnun Árna
+Magnússonar í íslenskum fræðum.
+
+In accordance with the BÍN license terms, credit is hereby given as follows.
+**DO NOT EDIT, PARAPHRASE, TRANSLATE, ABBREVIATE, OR REFLOW the indented
+line below** — BÍN's terms require this exact wording:
+
+    Beygingarlýsing íslensks nútímamáls. Stofnun Árna Magnússonar í íslenskum fræðum.
+    Höfundur og ritstjóri Kristín Bjarnadóttir.
+
+This credit line must be reproduced verbatim by anyone redistributing these
+bundles or any derivative of them. It is also carried in each bundle's own
+`DCSDictionaryCopyright` metadata, so it reaches users who never see this
+file.
+
+License: **CC BY-SA 4.0** — this is BÍN's own license, not something
+inherited from the access package below. It is a share-alike license, and
+BÍN-derived inflection tables are embedded in every bundle — so the
+combined bundles must themselves be distributed under CC BY-SA 4.0. See
+LICENSE. (BÍN terms: https://bin.arnastofnun.is/gogn/skilmalar/ and
+https://bin.arnastofnun.is/DMII/LTdata/conditions/)
+
+Accessed here via the `islenska` (BinPackage) Python package, Copyright ©
+Miðeind ehf., original author Vilhjálmur Þorsteinsson, which embeds the BÍN
+vocabulary; the package code is MIT, but the BÍN data it carries remains
+CC BY-SA 4.0. Neither Miðeind ehf. nor this project claims any endorsement,
+sponsorship, or official status granted by the BÍN copyright holder.
+
+If you additionally want a dated retrieval citation for academic use, BÍN's
+prescribed form is *Beygingarlýsing íslensks nútímamáls. (E.d.) Kristín
+Bjarnadóttir, ritstjóri. Stofnun Árna Magnússonar í íslenskum fræðum. Sótt
+<date> á bin.arnastofnun.is.* — that is a citation convenience, and it does
+not substitute for the required credit line above.
 
 ## English Definitions
 
