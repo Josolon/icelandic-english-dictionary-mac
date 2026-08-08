@@ -92,7 +92,7 @@ https://repository.clarin.is/repository/xmlui/handle/20.500.12537/375
 Dictionary conversion/build scripts and packaging in this repository:
 Jónatan Sólon and contributors. Portions (BÍN morphology rendering, Apple
 Dictionary build pipeline structure) adapted from the companion
-`icelandic-dictionary-mac` and `icelandic-nordic-dictionary-mac` projects.
+`icelandic-dictionary` and `icelandic-nordic-dictionary` projects.
 
 ## License Reminder
 

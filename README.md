@@ -41,8 +41,8 @@ in as supplementary content:
 Every Icelandic word (headword in the IS→EN bundle, translation candidate
 in the EN→IS bundles) gets a full BÍN inflection table and indexed
 inflected forms, so looking up e.g. "hestinum" resolves to "hestur" — same
-mechanism as the companion `icelandic-dictionary-mac` and
-`icelandic-nordic-dictionary-mac` projects.
+mechanism as the companion `icelandic-dictionary` and
+`icelandic-nordic-dictionary` projects.
 
 Where the two directions differ is how the *non-headword* side gets
 defined, not just translated:
@@ -55,7 +55,7 @@ defined, not just translated:
   candidate, sourced from Íslensk nútímamálsorðabók (ÍNO) — but ÍNO is
   CC BY-NC-ND 4.0, so **that build is for your own local use only and must
   never be redistributed.** See LICENSE for the full explanation and
-  [icelandic-dictionary-mac](../icelandic-dictionary-mac) for why this
+  [icelandic-dictionary](../icelandic-dictionary) for why this
   project treats ND-licensed data the same way.
 
 Where a glossary headword has multiple candidate translations, they're
@@ -164,6 +164,27 @@ make install-local   # + EnglishIcelandicENRICHED, if it was built
 Then open Dictionary.app → Settings, enable the dictionaries you want, and
 restart Dictionary.app if it was already open.
 
+## Linux and Windows (GoldenDict-ng)
+
+The same generated XML also builds as **StarDict**, which
+[GoldenDict-ng](https://xiaoyifang.github.io/goldendict-ng/) reads on Linux,
+Windows and macOS — every entry and every BÍN-indexed inflected form.
+GoldenDict's **Scan Popup** is the direct analogue of macOS Look Up: select a
+word anywhere on screen and get the entry.
+
+```bash
+./scripts/package_goldendict.sh v1.0.0
+```
+
+This mirrors the Makefile's split for the same licensing reason: `bundles.txt`
+goes to `dist/goldendict/` and is zipped for release, `local_bundles.txt` goes
+to `dist/goldendict-local/` and never is. The build needs nothing but Python 3 —
+no Dictionary Development Kit and no macOS.
+
+See **[docs/GOLDENDICT.md](docs/GOLDENDICT.md)** for the full setup — adding the
+folder, installing the stylesheet (StarDict has no stylesheet slot, so it ships
+separately), enabling Scan Popup, and the Wayland caveat.
+
 ## Project Structure
 
 - `scripts/parse_glossary.py`: parses the glossary TSV, groups by headword
@@ -181,6 +202,15 @@ restart Dictionary.app if it was already open.
 - `scripts/build_dict.py`: generates the Apple Dictionary XML + plist for
   each bundle.
 - `scripts/install_dictionary.sh`: one-command build + install.
+- `scripts/build_stardict.py`: Apple XML → StarDict, for GoldenDict on
+  Linux/Windows.
+- `scripts/verify_stardict.py`: independent reader that checks a built
+  StarDict set (sort order, offsets, UTF-8, inflected-form lookup).
+- `scripts/dictzip.py`: random-access gzip for the StarDict body.
+- `scripts/package_goldendict.sh`: one-command GoldenDict build, honouring the
+  same `bundles.txt` / `local_bundles.txt` split as the Makefile.
+- `src/shared/GoldenDictArticle.css`: stylesheet for the GoldenDict build.
+- `docs/GOLDENDICT.md`: Linux/Windows install guide.
 - `data/`: source data you download yourself (gitignored).
 - `src/generated/bundles.txt`: redistributable bundles for `make install`.
 - `src/generated/local_bundles.txt`: ÍNO-enriched bundles for
@@ -195,6 +225,10 @@ restart Dictionary.app if it was already open.
 - **`EnglishIcelandicENRICHED.dictionary` must never be uploaded anywhere.**
   If you're not sure whether a bundle you're about to share was built with
   `--with-ino`, rebuild it without the flag first.
+- The same applies to the StarDict builds. `dist/goldendict/` is the
+  redistributable set and is what gets zipped; `dist/goldendict-local/` holds
+  the ÍNO-enriched StarDict set and is never zipped and never released. A
+  StarDict conversion is a derivative in exactly the way the ND clause means.
 
 ## Attribution
 

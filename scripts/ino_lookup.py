@@ -3,7 +3,7 @@
 CC BY-NC-ND 4.0 — see LICENSE. This module is only ever imported from the
 `--with-ino` build path; its output must never be committed or redistributed.
 
-Parser adapted from the companion `icelandic-dictionary-mac` project's
+Parser adapted from the companion `icelandic-dictionary` project's
 `parse_source_data()`, trimmed to definitions/examples only (paradigm
 tables are handled by bin_morphology.py / BÍN in this project instead).
 """

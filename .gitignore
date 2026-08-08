@@ -27,3 +27,7 @@ built/
 # Bundles built with --with-ino must never leave this machine — tracked
 # separately so `make install` can warn, but still never committed.
 built/*ENRICHED*
+
+# GoldenDict/StarDict build output (goldendict-local is ND-licensed - never publish)
+dist/
+

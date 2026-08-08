@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """BÍN-powered inflection tables for Icelandic headwords.
 
-Ported from the companion `icelandic-dictionary-mac` project's build_dict.py
+Ported from the companion `icelandic-dictionary` project's build_dict.py
 (same verb/noun/adjective paradigm rendering), factored out here as a
 standalone module so it can be reused for the ISLEX-headword (is2x) bundles
 without dragging in that project's INO-specific definition parsing.

@@ -1,0 +1,227 @@
+/* GoldenDictArticle.css - shipped to users as article-style.css
+ *
+ * StarDict has no stylesheet slot, so GoldenDict takes article styling from a
+ * file in its own config directory. This is src/shared/Dictionary.css adapted
+ * for the ways GoldenDict differs from Dictionary.app:
+ *
+ *   1. A base font and size. Dictionary.app supplies its own; GoldenDict does
+ *      not, and Dictionary.css never set one. DejaVu Sans (Linux) and Segoe UI
+ *      (Windows) both cover the Icelandic letters.
+ *   2. Dark mode. GoldenDict-ng has a dark theme; the Apple CSS assumes a white
+ *      background throughout and goes unreadable under it.
+ *   3. Popup width. Scan Popup is narrow, so paradigm tables shrink below 520px
+ *      rather than forcing sideways scrolling.
+ *
+ * Two things here are not just a translation of Dictionary.css. Converting
+ * surfaced three classes the generated XML emits that Dictionary.css never
+ * styled - .geo-note, .idiom-sense, and div.idioms (Dictionary.css only has
+ * details.idioms, which stopped matching when the build went fold-free). They
+ * are styled below, and the same gap is still open on the macOS side.
+ *
+ * The generated XML also hardcodes inline greys (#555/#666) on grammar labels.
+ * Inline styles beat the stylesheet, so the dark block overrides them with
+ * !important - the one place this file has to shout.
+ *
+ * Everything is scoped to .isen-article - the wrapper build_stardict.py puts
+ * around each entry - so other dictionaries in the same GoldenDict install are
+ * left alone. That matters here: .translations, .examples and .idioms are
+ * generic enough to collide.
+ */
+
+.isen-article {
+    --isen-text: #1a1a1a;
+    --isen-muted: #444;
+    --isen-faint: #666;
+    --isen-accent: #2a4a9a;
+    --isen-border: #c8d4ee;
+    --isen-panel: #f7f9ff;
+    --isen-chip: #edf1fb;
+    --isen-rule: #ddd;
+
+    --isen-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+               "DejaVu Sans", Arial, sans-serif;
+
+    font-family: var(--isen-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--isen-text);
+}
+
+@media (prefers-color-scheme: dark) {
+    .isen-article {
+        --isen-text: #e6e6ea;
+        --isen-muted: #c2c2cc;
+        --isen-faint: #9d9daa;
+        --isen-accent: #8fa8e8;
+        --isen-border: #3a4260;
+        --isen-panel: #1c2030;
+        --isen-chip: #232840;
+        --isen-rule: #3a3f55;
+    }
+
+    /* The XML bakes these greys in inline, so nothing short of !important
+       reaches them. Each maps to the variable that replaced it above. */
+    .isen-article [style*="#666"] { color: var(--isen-faint) !important; }
+    .isen-article [style*="#555"] { color: var(--isen-muted) !important; }
+}
+
+.isen-article h1 {
+    font-size: 20px;
+    margin: 0 0 6px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--isen-border);
+    color: var(--isen-text);
+}
+
+.isen-article .gram {
+    font-size: 15px;
+    color: var(--isen-faint);
+    font-weight: normal;
+    font-style: italic;
+}
+
+.isen-article ol.translations {
+    padding-left: 20px;
+    line-height: 1.5em;
+    margin: 0 0 10px 0;
+}
+
+/* ===================== Always-visible blocks ===================== */
+
+/* The build is fold-free: definition/idiom/morphology blocks are plain <div>s
+   rather than <details> drawers, which render clumsily in a popup. */
+.isen-article .no-fold { margin-top: 8px; }
+
+.isen-article .no-fold .drawer-title,
+.isen-article h4.drawer-title {
+    margin: 0 0 4px 0;
+    padding-bottom: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--isen-muted);
+    border-bottom: 1px solid var(--isen-rule);
+}
+
+/* OEWN / INO definition blocks nested inside a translation */
+.isen-article div.oewn ul,
+.isen-article div.ino ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--isen-muted);
+}
+
+.isen-article div.oewn li,
+.isen-article div.ino li { margin-bottom: 2px; }
+
+.isen-article div.oewn i,
+.isen-article div.ino i { color: var(--isen-faint); }
+
+/* div.idioms, not details.idioms - Dictionary.css still only has the latter,
+   so on macOS these lists currently fall back to the browser default. */
+.isen-article div.idioms ul,
+.isen-article details.idioms ul {
+    list-style-type: square;
+    padding-left: 20px;
+    margin: 0;
+}
+
+.isen-article div.idioms li { margin-bottom: 4px; }
+
+/* The literal-sense gloss under an idiom. Also unstyled on macOS. */
+.isen-article .idiom-sense {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 0.9em;
+    font-style: italic;
+    color: var(--isen-faint);
+}
+
+/* Regional/preposition note under a translation. Also unstyled on macOS. */
+.isen-article .geo-note {
+    margin-top: 2px;
+    font-size: 0.88em;
+    font-style: italic;
+    color: var(--isen-faint);
+}
+
+.isen-article div.examples ul,
+.isen-article details.examples ul {
+    list-style-type: none;
+    padding-left: 5px;
+    margin: 0;
+    color: var(--isen-muted);
+    font-style: italic;
+}
+
+.isen-article div.examples li::before,
+.isen-article details.examples li::before { content: "\2022  "; }
+
+/* ===================== BÍN inflection tables ===================== */
+
+.isen-article .inflection-drawer { margin-top: 8px; }
+
+.isen-article .inflection-container-verbs {
+    width: 100%;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.isen-article .voice-section { margin-bottom: 10px; }
+
+.isen-article .voice-section h4 {
+    margin: 0 0 3px 0;
+    font-size: 0.92em;
+    font-weight: 600;
+    color: var(--isen-accent);
+}
+
+.isen-article .verb-paradigm-table {
+    width: auto;
+    max-width: 100%;
+    table-layout: auto;
+    border-collapse: collapse;
+}
+
+.isen-article .verb-paradigm-table th,
+.isen-article .verb-paradigm-table td {
+    padding: 4px 6px;
+    text-align: center;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.isen-article .verb-paradigm-table th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--isen-accent);
+}
+
+.isen-article .verb-paradigm-table .row-subjunctive td { color: var(--isen-muted); }
+
+/* ===================== Cross-dictionary links ===================== */
+
+.isen-article a[href^="bword:"] {
+    color: var(--isen-accent);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--isen-accent);
+}
+
+.isen-article a[href^="bword:"]:hover { border-bottom-style: solid; }
+
+/* ===================== Scan Popup / narrow windows ===================== */
+
+/* The popup is typically 400-500px. A full declension table at normal padding
+   forces sideways scrolling, so it is reined in here rather than in the entry
+   markup. */
+@media (max-width: 520px) {
+    .isen-article h1 { font-size: 17px; }
+    .isen-article .gram { font-size: 13px; }
+
+    .isen-article .verb-paradigm-table { font-size: 0.85em; }
+
+    .isen-article .verb-paradigm-table th,
+    .isen-article .verb-paradigm-table td { padding: 3px 4px; }
+
+    .isen-article ol.translations { padding-left: 16px; }
+    .isen-article div.idioms ul { padding-left: 16px; }
+}
