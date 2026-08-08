@@ -152,7 +152,7 @@ redistributable. The build scripts are MIT.
 
 ```bash
 python scripts/build_dict.py --all          # add --with-ino for the En-ís+ bundle
-./scripts/package_goldendict.sh v1.0.0
+./scripts/package_goldendict.sh v1.3.0
 ```
 
 `scripts/verify_stardict.py` reads a built set back independently of the writer

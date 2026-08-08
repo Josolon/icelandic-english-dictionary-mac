@@ -1,8 +1,25 @@
-# macOS Icelandic-English Dictionary Builder
+# Icelandic-English Dictionary Builder
 
 Compiles the CLARIN **English-Icelandic/Icelandic-English glossary 21.09**
-into local Apple Dictionary bundles, so lookup works system-wide via macOS
-"Look Up" — in both directions.
+into local dictionary bundles, so lookup works system-wide — in both
+directions.
+
+It builds two forms from the same generated XML:
+
+* **macOS** — `.dictionary` plugins for the native Dictionary app and the
+  system-wide "Look Up" feature.
+* **Linux & Windows** — a StarDict build for
+  [GoldenDict-ng](https://xiaoyifang.github.io/goldendict-ng/), whose
+  **Scan Popup** gives the same select-a-word-and-look-it-up workflow. See
+  [docs/GOLDENDICT.md](docs/GOLDENDICT.md).
+
+**v1.3.0** — Linux and Windows support via StarDict/GoldenDict-ng, from the
+same XML as the macOS bundles: every entry and every BÍN-indexed inflected
+form, so `hestinum` resolves to `hestur` exactly as it does on macOS. The
+`bundles.txt` / `local_bundles.txt` split is honoured on that path too, so the
+ÍNO-enriched bundle stays out of the release. The project also dropped its
+`-mac` suffix, which stopped being accurate with this release; GitHub redirects
+the old URLs.
 
 ## What gets built
 
@@ -173,7 +190,7 @@ GoldenDict's **Scan Popup** is the direct analogue of macOS Look Up: select a
 word anywhere on screen and get the entry.
 
 ```bash
-./scripts/package_goldendict.sh v1.0.0
+./scripts/package_goldendict.sh v1.3.0
 ```
 
 This mirrors the Makefile's split for the same licensing reason: `bundles.txt`
