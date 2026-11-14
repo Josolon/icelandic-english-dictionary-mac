@@ -117,3 +117,38 @@ h4.drawer-title {
     color: #444;
     border-bottom: 1px solid #ddd;
 }
+
+
+/* ---- Dark mode ----------------------------------------------------------
+   This sheet has no panel backgrounds, so only the greys need lifting: they
+   are tuned for white and fall to poor contrast on Dictionary.app's dark page.
+   The generator also emits some greys inline (style="color:#666" etc.), which
+   outrank stylesheet rules and so need !important; matched by the exact
+   values it emits, colour only. */
+:root {
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    details.examples ul,
+    .lang-block h4 {
+        color: #c3c7d4;
+    }
+    .gram,
+    .src-lang {
+        color: #9aa0b4;
+    }
+    .no-fold .drawer-title,
+    h4.drawer-title {
+        color: #b9c6ff;
+        border-bottom-color: #3a3d55;
+    }
+    [style*="#444"],
+    [style*="#555"] {
+        color: #d2d5e0 !important;
+    }
+    [style*="#666"],
+    [style*="#777"] {
+        color: #9aa0b4 !important;
+    }
+}

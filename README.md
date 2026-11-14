@@ -13,6 +13,8 @@ It builds two forms from the same generated XML:
   **Scan Popup** gives the same select-a-word-and-look-it-up workflow. See
   [docs/GOLDENDICT.md](docs/GOLDENDICT.md).
 
+**v1.3.1** — Dark mode for the macOS `.dictionary` bundles. The stylesheet had no dark-mode rules, so the greys tuned for white fell to poor contrast on Dictionary.app's dark page, and the greys the generator emits inline outranked the stylesheet. Both are now themed (the GoldenDict build already was). The dictionary data is unchanged.
+
 **v1.3.0** — Linux and Windows support via StarDict/GoldenDict-ng, from the
 same XML as the macOS bundles: every entry and every BÍN-indexed inflected
 form, so `hestinum` resolves to `hestur` exactly as it does on macOS. The
@@ -190,7 +192,7 @@ GoldenDict's **Scan Popup** is the direct analogue of macOS Look Up: select a
 word anywhere on screen and get the entry.
 
 ```bash
-./scripts/package_goldendict.sh v1.3.0
+./scripts/package_goldendict.sh v1.3.1
 ```
 
 This mirrors the Makefile's split for the same licensing reason: `bundles.txt`
